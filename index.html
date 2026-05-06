@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Exam System</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;margin:0;}
+.container{max-width:800px;margin:20px auto;background:#1e293b;padding:20px;border-radius:12px;}
+input,button,textarea{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:none;}
+button{background:#22c55e;color:white;cursor:pointer;}
+.answers label{display:block;background:#334155;margin:5px 0;padding:10px;border-radius:6px;}
+#timerBar{height:10px;background:#22c55e;width:100%;transition:width 1s;}
+.top{display:flex;justify-content:space-between;}
+.small{font-size:14px;color:#94a3b8;}
+</style>
+</head>
+<body>
+
+<div class="container" id="login">
+<h2>Professional Test Tizimi</h2>
+<input id="name" placeholder="Ismingiz">
+<button onclick="start()">Boshlash</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;">
+<div class="top">
+<div id="timer">20</div>
+<div class="small" id="progress"></div>
+</div>
+<div id="timerBar"></div>
+<p id="question"></p>
+<div id="answers" class="answers"></div>
+<button onclick="next()">Keyingi</button>
+</div>
+
+<div class="container" id="result" style="display:none;"></div>
+
+<script>
+let questions=[
+{q:"GPU nima qiladi?",a:["Saqlaydi","Parallel hisoblaydi","Yozadi","Ulaydi"],c:1,exp:"GPU parallel ishlaydi"},
+{q:"Kesh xotira vazifasi?",a:["Saqlash","Tezlashtirish","Internet","Chop"],c:1,exp:"CPU ishini tezlashtiradi"}
+];
+
+let index=0,score=0,time=20,timer;
+
+function start(){
+let user=document.getElementById("name").value;
+if(!user)return alert("Ism kiriting");
+document.getElementById("login").style.display="none";
+document.getElementById("quiz").style.display="block";
+load();
+}
+
+function load(){
+if(index>=questions.length){ finish(); return; }
+
+time=20;
+let q=questions[index];
+document.getElementById("question").innerText=(index+1)+". "+q.q;
+document.getElementById("progress").innerText=(index+1)+"/"+questions.length;
+
+let html="";
+q.a.forEach((opt,i)=>{
+html+=`<label><input type="radio" name="ans" value="${i}"> ${opt}</label>`;
+});
+document.getElementById("answers").innerHTML=html;
+
+clearInterval(timer);
+timer=setInterval(()=>{
+time--;
+document.getElementById("timer").innerText=time;
+document.getElementById("timerBar").style.width=(time*5)+"%";
+if(time<=0) next();
+},1000);
+}
+
+function next(){
+let ans=document.querySelector('input[name="ans"]:checked');
+if(ans){
+if(Number(ans.value)===questions[index].c){
+score+=5;
+alert("To‘g‘ri\n"+questions[index].exp);
+}else{
+alert("Noto‘g‘ri\n"+questions[index].exp);
+}
+}
+index++;
+load();
+}
+
+function finish(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+
+let percent=Math.round((score/(questions.length*5))*100);
+let grade=percent>=90?"5":percent>=70?"4":percent>=50?"3":"2";
+
+document.getElementById("result").innerHTML=
+`<h2>Natija</h2>
+<p>${score} ball</p>
+<p>${percent}%</p>
+<p>Baho: ${grade}</p>`;
+}
+</script>
+
+</body>
+</html>
